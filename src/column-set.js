@@ -253,7 +253,7 @@ class ColumnSet
           }
           if(_.isFunction(v)) {
             try {
-              const result = v({ value, context, col });
+              const result = v({ value, context, col, record: record.toObject() });
               if(result === true) {
                 return null;
               }
@@ -279,7 +279,7 @@ class ColumnSet
         if(result && result.error) {
           if(col.invalidValue instanceof Function) {
             try {
-              _.set(acc.data, path, col.invalidValue({ col, value, context, error: result.error }));
+              _.set(acc.data, path, col.invalidValue({ col, value, context, record: record.toObject(), error: result.error }));
             } catch(error) {
               acc.valid = false;
               _.set(acc.errors, path, error.message);
@@ -358,7 +358,7 @@ class ColumnSet
             }
             if(_.isFunction(v)) {
               try {
-                const result = await v({ value, context, col });
+                const result = await v({ value, context, col, record: record.toObject() });
                 if(result === true) {
                   return null;
                 }
@@ -381,7 +381,7 @@ class ColumnSet
           if(result && col.invalidValue !== undefined) {
             if(col.invalidValue instanceof Function) {
               try {
-                return { path, value: await col.invalidValue({ value, col, context, error: result.error }) };
+                return { path, value: await col.invalidValue({ value, col, context, record: record.toObject(), error: result.error }) };
               } catch(error) {
                 return { path, error: error.message }
               }

@@ -22,17 +22,18 @@ The function should return the new context.
 
  * `tags`. A space separated list of tags. Used by the table's select methods to select groups of fields without having to specify all of them.
 
- * `validate`. This is used to validate the field when `table.validate(context)` is called. It can be a string, a regular expression, a function or an array of validators.
- The function takes the an object `{ value, col, context }`, where `value` is the value to be validated, `col` is the column and `context` is the user-defined object
-passed to the table's `validate` function. If the value is valid the function must return `true`. If the validation fails, the function can return `false` to use the
-default error message, or throw an error or return a string to provide a custom error.
+ * `validate`. This is used to validate the field when `table.validate(context)` is called. It can be a string, a regular expression, a function or an array of
+ validators. The function takes the an object `{ value, col, record, context }`, where `value` is the value to be validated, `col` is the column, `record` is the
+ current record and `context` is the user-defined object assed to the table's `validate` function. If the value is valid the function must return `true`. If the
+ validation fails, the function can return `false` to use the default error message, or throw an error or return a string to provide a custom error. The validate
+ function can be asynchronous if the `table.validateAsync` method is used.
 
  * `validationError`. A default error message to return if the validation fails. If not specified will use a standard error message.
 
  * `invalidValue`. If set, a validation failure sets the field to this value instead of causing a validation error. If a function is specified, it takes an object
-of the form `{ value, col, context, error }` where `value` is the current value, `col` is the column, `context` is the user-defined object passed to the `validate`
-function and `error` is the error message from the initial validation. If the function throws, the error message thrown will be used as the validation error. Otherwise,
-the field will be set to the return value.
+of the form `{ value, col, record, context, error }` where `value` is the current value, `col` is the column, `record` is the current record, `context` is the
+user-defined object passed to the `validate` function and `error` is the error message from the initial validation. If the function throws, the error message thrown
+will be used as the validation error. Otherwise, the field will be set to the return value.
 
  * `format`. If a function, this will be used to format the output when producing a [record set](./record-set.md). The function takes a single value as an argument
 

@@ -2,6 +2,7 @@
 
 const tables = require('./tables');
 const joins = require('./joins');
+const { Table } = require('../index');
 
 describe("validate tests", () => {
 
@@ -1054,11 +1055,83 @@ describe("validate tests", () => {
       }).catch(fail).finally(done);
     });
 
+    it('should check passwords match', () => {
+      const t = new Table({
+        name: 'passwords',
+        columns: [
+          { name: 'password1' },
+          {
+            name: 'password2',
+            validate: ({ value, record }) => {
+              if(value !== record.password1) {
+                throw new Error('PasswordMismatch');
+              }
+              return true;
+            }
+          }
+        ]
+      });
+      expect(t.validate({ password1: 'zxcvbn', password2: 'zxcvb' }).validationResult().valid).toBeFalse();
+      expect(t.validate({ password1: 'zxcvbn', password2: 'zxcvbn' }).validationResult().valid).toBeTrue();
+    });
+
+    it('should check passwords match asynchronously', async () => {
+      const t = new Table({
+        name: 'passwords',
+        columns: [
+          { name: 'password1' },
+          {
+            name: 'password2',
+            validate: async ({ value, record }) => {
+              if(value !== record.password1) {
+                throw new Error('PasswordMismatch');
+              }
+              return true;
+            }
+          }
+        ]
+      });
+      expect((await t.validateAsync({ password1: 'zxcvbn', password2: 'zxcvb' })).validationResult().valid).toBeFalse();
+      expect((await t.validateAsync({ password1: 'zxcvbn', password2: 'zxcvbn' })).validationResult().valid).toBeTrue();
+    });
+
+    it('should use invalidValue for field2', () => {
+      const t = new Table({
+        name: 'validate',
+        columns: [
+          { name: 'field1' },
+          {
+            name: 'field2',
+            validate: () => false,
+            invalidValue: ({ record }) => record.field1
+          }
+        ]
+      });
+      const validated = t.validate({ field1: 'a', field2: 'b' }).validationResult();
+      expect(validated.valid).toBe(true);
+      expect(validated.results[0].record.field2).toEqual('a');
+    });
+
+    it('should use invalidValue for field2 asynchronously', async () => {
+      const t = new Table({
+        name: 'validate',
+        columns: [
+          { name: 'field1' },
+          {
+            name: 'field2',
+            validate: () => false,
+            invalidValue: async ({ record }) => record.field1
+          }
+        ]
+      });
+      const validated = (await t.validateAsync({ field1: 'a', field2: 'b' })).validationResult();
+      expect(validated.valid).toBe(true);
+      expect(validated.results[0].record.field2).toEqual('a');
+    });
+
   });
 
   describe('validate join tests', () => {
-
-    const { Table } = require('../index');
 
     const t1 = new Table({
       name: 't1',
