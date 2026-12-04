@@ -19,6 +19,9 @@ class Operator
     } else {
       value = this.value;
     }
+    if(lhs?.storeAs instanceof Function) {
+      value = lhs.storeAs(value);
+    }
     if(this.name instanceof Function) {
       if(lhs) {
         return `${dialect.escape(lhs, context)} ${this.name(value)} ${dialect.escape(value, context)}`;

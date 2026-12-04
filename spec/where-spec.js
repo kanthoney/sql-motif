@@ -151,6 +151,46 @@ describe('where tests', () => {
         );
       });
 
+      it('should create a where clause with the correct value for a column with a storeAs function', () => {
+        const table = new motif.Table({
+          name: 'test',
+          columns: [
+            { name: 'id', type: 'varchar(255)', storeAs: value => value + 'a' }
+          ]
+        });
+        expect(table.where({ id: 'a' })).toBe('"test"."id" = \'aa\'');
+      });
+
+      it('should create a where clause with the correct value for a column with a storeAs function when using an operator', () => {
+        const table = new motif.Table({
+          name: 'test',
+          columns: [
+            { name: 'id', type: 'varchar(255)', storeAs: value => value + 'a' }
+          ]
+        });
+        expect(table.where({ id: op.ne('a') })).toBe('"test"."id" != \'aa\'');
+      });
+
+      it('should create a where clause with the correct value for a column with a storeAs function when using an array', () => {
+        const table = new motif.Table({
+          name: 'test',
+          columns: [
+            { name: 'id', type: 'varchar(255)', storeAs: value => value + 'a' }
+          ]
+        });
+        expect(table.where({ id: [ op.ne('a'), 'b' ] })).toBe('("test"."id" != \'aa\' or "test"."id" = \'ba\')');
+      });
+
+      it('should create a where clause with the correct value for a column with a storeAs function when using a function', () => {
+        const table = new motif.Table({
+          name: 'test',
+          columns: [
+            { name: 'id', type: 'varchar(255)', storeAs: value => value + 'a' }
+          ]
+        });
+        expect(table.where({ id: () => 'a'  })).toBe('"test"."id" = \'aa\'');
+      });
+
     });
 
     describe('order_lines tests', () => {
