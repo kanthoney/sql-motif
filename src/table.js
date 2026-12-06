@@ -447,7 +447,7 @@ class Table
   selectWhere(selector, where, options = {})
   {
     if(where) {
-      return `${this.select(selector, options)} ${this.From(options)} ${this.Where(where, options)}`;
+      return this.addOptions(`${this.select(selector, options)} ${this.From(options)} ${this.Where(where, options)}`, options);
     }
     return this.addOptions(`${this.select(selector, options)} ${this.From(options)}`, options);
   }
@@ -815,6 +815,9 @@ class Table
   {
     if(options.groupBy) {
       q = `${q} ${this.GroupBy(options.groupBy)}`;
+    }
+    if(options.having) {
+      q = `${q} ${this.Having(options.having)}`;
     }
     if(options.orderBy) {
       q = `${q} ${this.OrderBy(options.orderBy)}`;

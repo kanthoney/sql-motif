@@ -22,3 +22,5 @@ joined tables is missing. Marked as experimental as it does not currently detect
 
 * `groupBy`. For `select` queries, add a `group by` clause.
 
+* `having`. For `select` queries, add a `having` clause.
+

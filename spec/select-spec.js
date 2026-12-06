@@ -247,4 +247,45 @@ describe('select tests', () => {
 
   });
 
+  describe("Options tests", () => {
+
+    const t = tables.orders;
+
+    it('Should order query by company', () => {
+      expect(t.selectWhere('company', {}, { orderBy: 'company' })).toBe(
+        `"s1"."orders"."company" from "s1"."orders" where 1 = 1 order by "s1"."orders"."company" asc`
+      );
+    });
+
+    it('Should order query by company ascending and customer descending', () => {
+      expect(t.selectWhere('company', {}, { orderBy: ['company', 'customer desc'] })).toBe(
+        `"s1"."orders"."company" from "s1"."orders" where 1 = 1 order by "s1"."orders"."company" asc, "s1"."orders"."customer" desc`
+      );
+    });
+
+    it('Should order query by company ascending and group by customer', () => {
+      expect(t.selectWhere('company', {}, { orderBy: 'company', groupBy: 'customer' })).toBe(
+        `"s1"."orders"."company" from "s1"."orders" where 1 = 1 group by "s1"."orders"."customer" order by "s1"."orders"."company" asc`
+      );
+    });
+
+    it('Should order query by company ascending and group by customer with having clause', () => {
+      expect(t.selectWhere('company', {}, { orderBy: 'company', groupBy: 'customer', having: { customer: 'ACME01' } })).toBe(
+        `"s1"."orders"."company" from "s1"."orders" where 1 = 1 group by "s1"."orders"."customer" having "s1"."orders"."customer" = 'ACME01' order by "s1"."orders"."company" asc`
+      );
+    });
+
+    it('Should limit query to first 10 records', () => {
+      expect(t.selectWhere('company', {}, { limit: 10 })).toBe(
+        `"s1"."orders"."company" from "s1"."orders" where 1 = 1 limit 10`
+      );
+    });
+
+    it('Should limit query to 10 records starting at 100', () => {
+      expect(t.selectWhere('company', {}, { start: 100, limit: 10 })).toBe(
+        `"s1"."orders"."company" from "s1"."orders" where 1 = 1 limit 100, 10`
+      );
+    });
+  });
+
 });
