@@ -356,5 +356,34 @@ describe('update tests', () => {
 
   });
 
+  describe('qualifier tests', () => {
+    const t = tables.simple;
+
+    it('should update table with low priority', () => {
+      expect(t.Update({ id: 'a', value: 'b' }, null, { qualifier: 'low_priority' })).toBe(
+        `update low_priority "simple" set "simple"."value" = 'b' where "simple"."id" = 'a'`
+      );
+    });
+    
+    it('should update table with low priority using UpdateWhere', () => {
+      expect(t.UpdateWhere({ value: 'b' }, { id: 'a' }, { qualifier: 'low_priority' })).toBe(
+        `update low_priority "simple" set "simple"."value" = 'b' where "simple"."id" = 'a'`
+      );
+    });
+    
+    it('should update table with low priority using UpdateSafe', () => {
+      expect(t.UpdateSafe({ id: 'a', value: 'b' }, null, { qualifier: 'low_priority' })).toBe(
+        `update low_priority "simple" set "simple"."value" = 'b' where "simple"."id" = 'a'`
+      );
+    });
+    
+    it('should update table with low priority using UpdateWhereSafe', () => {
+      expect(t.UpdateWhereSafe({ value: 'b' }, { id: 'a' }, { qualifier: 'low_priority' })).toBe(
+        `update low_priority "simple" set "simple"."value" = 'b' where "simple"."id" = 'a'`
+      );
+    });
+    
+  });
+
 });
 

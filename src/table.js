@@ -439,9 +439,9 @@ class Table
     );
   }
 
-  Select(selector, options)
+  Select(selector, options = {})
   {
-    return `select ${this.select(selector, options)}`;
+    return `${this.addQualifier('select', options)} ${this.select(selector, options)}`;
   }
 
   selectWhere(selector, where, options = {})
@@ -452,9 +452,9 @@ class Table
     return this.addOptions(`${this.select(selector, options)} ${this.From(options)}`, options);
   }
 
-  SelectWhere(selector, where, options)
+  SelectWhere(selector, where, options = {})
   {
-    return `select ${this.selectWhere(selector, where, options)}`;
+    return `${this.addQualifier('select', options)} ${this.selectWhere(selector, where, options)}`;
   }
 
   selectWhereKey(selector, where, options = {})
@@ -465,9 +465,9 @@ class Table
     return this.addOptions(`${this.select(selector, options)} ${this.From(options)}`, options);
   }
 
-  SelectWhereKey(selector, where, options)
+  SelectWhereKey(selector, where, options = {})
   {
-    return `select ${this.selectWhereKey(selector, where, options)}`;
+    return `${this.addQualifier('select', options)} ${this.selectWhereKey(selector, where, options)}`;
   }
 
   selectWhereMainKey(selector, where, options = {})
@@ -480,7 +480,7 @@ class Table
 
   SelectWhereMainKey(selector, where, options)
   {
-    return `select ${this.selectWhereMainKey(selector, where, options)}`;
+    return `${this.addQualifier('select', options)} ${this.selectWhereMainKey(selector, where, options)}`;
   }
 
   setArray(record, options = {})
@@ -558,7 +558,7 @@ class Table
     return `(${values.join(', ')})`;
   }
 
-  insert(record, options)
+  insert(record, options = {})
   {
     const values = this.insertValues(record, options);
     if(values) {
@@ -567,16 +567,16 @@ class Table
     return '';
   }
 
-  Insert(record, options)
+  Insert(record, options = {})
   {
-    const insert = this.insert(record, options);
-    if(insert) {
-      return `insert into ${insert}`;
+    const q = this.insert(record, options);
+    if(q) {
+      return `${this.addQualifier('insert', options)} into ${q}`;
     }
     return '';
   }
 
-  InsertIgnore(record, options)
+  InsertIgnore(record, options = {})
   {
     return this.dialect.insertIgnore(this, record, options);
   }
@@ -590,7 +590,7 @@ class Table
   {
     const replace = this.replace(record, options);
     if(replace) {
-      return `replace into ${replace}`;
+      return `${this.addQualifier('replace', options)} into ${replace}`;
     }
     return '';
   }
@@ -716,12 +716,12 @@ class Table
     return '';
   }
 
-  Update(record, old, options)
+  Update(record, old, options = {})
   {
-    return `update ${this.update(record, old, options)}`;
+    return `${this.addQualifier('update', options)} ${this.update(record, old, options)}`;
   }
 
-  updateWhere(record, where, options)
+  updateWhere(record, where, options = {})
   {
     options = options || {};
     if(this.dialect.options.singleTableUpdate) {
@@ -735,32 +735,32 @@ class Table
     return this.addOptions(`${this.from(options)} ${setClause} ${this.Where(where, options)}`, options);
   }
 
-  UpdateWhere(record, where, options)
+  UpdateWhere(record, where, options = {})
   {
-    return `update ${this.updateWhere(record, where, options)}`;
+    return `${this.addQualifier('update', options)} ${this.updateWhere(record, where, options)}`;
   }
 
-  updateSafe(record, old, options)
+  updateSafe(record, old, options = {})
   {
     return this.update(record, old, { ...options, safe: true });
   }
 
-  UpdateSafe(record, old, options)
+  UpdateSafe(record, old, options = {})
   {
     return this.Update(record, old, { ...options, safe: true });
   }
 
-  updateWhereSafe(record, where, options)
+  updateWhereSafe(record, where, options = {})
   {
     return this.updateWhere(record, where, { ...options, safe: true });
   }
 
-  UpdateWhereSafe(record, where, options)
+  UpdateWhereSafe(record, where, options = {})
   {
     return this.UpdateWhere(record, where, { ...options, safe: true });
   }
 
-  delete(record, options)
+  delete(record, options = {})
   {
     options = { selector: col => col.primaryKey, ...options };
     if(this.dialect.options.singleTableDelete) {
@@ -771,9 +771,9 @@ class Table
     return this.addOptions(`${tables} ${this.From(options)} ${this.Where(record, options)}`, options);
   }
 
-  Delete(record, options)
+  Delete(record, options = {})
   {
-    return `delete ${this.delete(record, options)}`;
+    return `${this.addQualifier('delete', options)} ${this.delete(record, options)}`;
   }
 
   deleteWhere(record, options = {})
@@ -786,32 +786,32 @@ class Table
     return this.addOptions(`${tables} ${this.From(options)} ${this.Where(record, options)}`, options);
   }
 
-  DeleteWhere(record, options)
+  DeleteWhere(record, options = {})
   {
-    return `delete ${this.deleteWhere(record, options)}`;
+    return `${this.addQualifier('delete', options)} ${this.deleteWhere(record, options)}`;
   }
 
-  deleteSafe(record, options)
+  deleteSafe(record, options = {})
   {
     return this.delete(record, { ...options, safe: true });
   }
 
-  DeleteSafe(record, options)
+  DeleteSafe(record, options = {})
   {
-    return `delete ${this.deleteSafe(record, options)}`;
+    return `${this.addQualifier('delete', options)} ${this.deleteSafe(record, options)}`;
   }
 
-  deleteWhereSafe(record, options)
+  deleteWhereSafe(record, options = {})
   {
     return this.deleteWhere(record, { ...options, safe: true });
   }
 
-  DeleteWhereSafe(record, options)
+  DeleteWhereSafe(record, options = {})
   {
-    return `delete ${this.deleteWhereSafe(record, options)}`;
+    return `${this.addQualifier('delete', options)} ${this.deleteWhereSafe(record, options)}`;
   }
 
-  addOptions(q, options)
+  addOptions(q, options = {})
   {
     if(options.groupBy) {
       q = `${q} ${this.GroupBy(options.groupBy)}`;
@@ -830,6 +830,17 @@ class Table
       }
     }
     return q;
+  }
+
+  addQualifier(keyword, options = {})
+  {
+    if(!options.qualifier) {
+      return keyword;
+    }
+    if(options.qualifier instanceof Array) {
+      return `${keyword} ${options.qualifier.join(' ')}`;
+    }
+    return `${keyword} ${options.qualifier}`;
   }
 
   columnDataType(col)

@@ -196,4 +196,33 @@ describe('insert tests', () => {
 
   });
 
+  describe('qualifier tests', () => {
+    const t = tables.simple;
+
+    it('should insert record with low priority', () => {
+      expect(t.Insert({ id: 'a', value: 'b' }, { qualifier: 'low_priority' })).toBe(
+        `insert low_priority into "simple" ("id", "value") values ('a', 'b')`
+      );
+    });
+
+    it('should insert record with low priority and ignore qualifiers', () => {
+      expect(t.Insert({ id: 'a', value: 'b' }, { qualifier: ['low_priority', 'ignore'] })).toBe(
+        `insert low_priority ignore into "simple" ("id", "value") values ('a', 'b')`
+      );
+    });
+    
+    it('should replace record with low priority', () => {
+      expect(t.Replace({ id: 'a', value: 'b' }, { qualifier: 'low_priority' })).toBe(
+        `replace low_priority into "simple" ("id", "value") values ('a', 'b')`
+      );
+    });
+
+    it('should replace record with low priority and ignore qualifiers', () => {
+      expect(t.Replace({ id: 'a', value: 'b' }, { qualifier: ['low_priority', 'ignore'] })).toBe(
+        `replace low_priority ignore into "simple" ("id", "value") values ('a', 'b')`
+      );
+    });
+
+  });
+
 });

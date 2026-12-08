@@ -24,3 +24,5 @@ joined tables is missing. Marked as experimental as it does not currently detect
 
 * `having`. For `select` queries, add a `having` clause.
 
+* `qualifier`. Add qualifiers after the keyword, e.g. `distinct` for `select`. Can be a string or an array of strings
+

@@ -288,4 +288,33 @@ describe('select tests', () => {
     });
   });
 
+  describe("qualifier tests", () => {
+
+    const t = tables.orders;
+
+    it("Should add distinct clause to query", () => {
+      expect(t.SelectWhere('customer', { company: 'ACME01' }, { qualifier: 'distinct' })).toBe(
+       `select distinct "s1"."orders"."customer" from "s1"."orders" where "s1"."orders"."company" = 'ACME01'`
+      );
+    });
+
+    it("Should add distinct clause to query using only key fields", () => {
+      expect(t.SelectWhereKey('customer', { company: 'ACME01' }, { qualifier: 'distinct' })).toBe(
+       `select distinct "s1"."orders"."customer" from "s1"."orders" where "s1"."orders"."company" = 'ACME01'`
+      );
+    });
+
+    it("Should add distinct clause to query using only main key fields", () => {
+      expect(t.SelectWhereMainKey('customer', { company: 'ACME01' }, { qualifier: 'distinct' })).toBe(
+       `select distinct "s1"."orders"."customer" from "s1"."orders" where "s1"."orders"."company" = 'ACME01'`
+      );
+    });
+
+    it("Should add distinct and high_priority clauses to query", () => {
+      expect(t.SelectWhere('customer', { company: 'ACME01' }, { qualifier: ['distinct', 'high_priority'] })).toBe(
+       `select distinct high_priority "s1"."orders"."customer" from "s1"."orders" where "s1"."orders"."company" = 'ACME01'`
+      );
+    });
+  });
+
 });

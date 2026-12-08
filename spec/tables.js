@@ -3,6 +3,14 @@
 const types = require('./types');
 const { Table } = require('../index')({ types });
 
+module.exports.simple = new Table({
+  name: 'simple',
+  columns: [
+    { name: 'id', primaryKey: true },
+    { name: 'value' }
+  ]
+});
+
 module.exports.orders = new Table({
   schema: 's1',
   name: 'orders',

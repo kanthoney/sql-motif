@@ -137,7 +137,7 @@ describe('delete tests', () => {
         );
       });
 
-      it('should delete order record 3', () => {
+      it('should delete order record 5', () => {
         const record = {
           company: 'HAD010',
           order_id: 'cfc6b632-cf18-4e98-a8f1-acbec9da6581',
@@ -398,6 +398,48 @@ describe('delete tests', () => {
     it('should delete records 10-15', () => {
       expect(t.DeleteWhere({ b: '' }, { orderBy: 'a', limit: 5, start: 10 })).toBe(
         `delete "a" from "a" where "a"."b" = '' order by "a"."a" asc limit 10, 5`
+      );
+    });
+
+  });
+
+  describe('qualifier tests', () => {
+
+    const t = tables.orders;
+
+    it('should delete quick row from orders table', () => {
+      expect(t.Delete({ order_id: '1234' }, { qualifier: 'quick' })).toBe(
+        `delete quick "s1"."orders" from "s1"."orders" where "s1"."orders"."order_id" = '1234'`
+      );
+    });
+
+    it('should delete row from orders table with quick and ignore qualifiers', () => {
+      expect(t.Delete({ order_id: '1234' }, { qualifier: ['quick', 'ignore'] })).toBe(
+        `delete quick ignore "s1"."orders" from "s1"."orders" where "s1"."orders"."order_id" = '1234'`
+      );
+    });
+
+    it('should delete quick row from orders table using DeleteSafe', () => {
+      expect(t.DeleteSafe({ company: 'ACME01', order_id: '1234' }, { qualifier: 'quick' })).toBe(
+        `delete quick "s1"."orders" from "s1"."orders" where "s1"."orders"."company" = 'ACME01' and "s1"."orders"."order_id" = '1234'`
+      );
+    });
+
+    it('should delete row from orders table with quick and ignore qualifiers using DeleteSafe', () => {
+      expect(t.DeleteSafe({ company: 'ACME01', order_id: '1234' }, { qualifier: ['quick', 'ignore'] })).toBe(
+        `delete quick ignore "s1"."orders" from "s1"."orders" where "s1"."orders"."company" = 'ACME01' and "s1"."orders"."order_id" = '1234'`
+      );
+    });
+
+    it('should delete quick row from orders table using DeleteWhereSafe', () => {
+      expect(t.DeleteWhereSafe({ company: 'ACME01', order_id: '1234' }, { qualifier: 'quick' })).toBe(
+        `delete quick "s1"."orders" from "s1"."orders" where "s1"."orders"."company" = 'ACME01' and "s1"."orders"."order_id" = '1234'`
+      );
+    });
+
+    it('should delete row from orders table with quick and ignore qualifiers using DeleteWhereSafe', () => {
+      expect(t.DeleteWhereSafe({ company: 'ACME01', order_id: '1234' }, { qualifier: ['quick', 'ignore'] })).toBe(
+        `delete quick ignore "s1"."orders" from "s1"."orders" where "s1"."orders"."company" = 'ACME01' and "s1"."orders"."order_id" = '1234'`
       );
     });
 
