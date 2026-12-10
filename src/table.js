@@ -760,7 +760,7 @@ class Table
     return this.UpdateWhere(record, where, { ...options, safe: true });
   }
 
-  delete(record, options = {})
+  delete(record = {}, options = {})
   {
     options = { selector: col => col.primaryKey, ...options };
     if(this.dialect.options.singleTableDelete) {
@@ -771,12 +771,12 @@ class Table
     return this.addOptions(`${tables} ${this.From(options)} ${this.Where(record, options)}`, options);
   }
 
-  Delete(record, options = {})
+  Delete(record = {}, options = {})
   {
     return `${this.addQualifier('delete', options)} ${this.delete(record, options)}`;
   }
 
-  deleteWhere(record, options = {})
+  deleteWhere(record = {}, options = {})
   {
     if(this.dialect.options.singleTableDelete) {
       options.joins = [];
@@ -786,27 +786,27 @@ class Table
     return this.addOptions(`${tables} ${this.From(options)} ${this.Where(record, options)}`, options);
   }
 
-  DeleteWhere(record, options = {})
+  DeleteWhere(record = {}, options = {})
   {
     return `${this.addQualifier('delete', options)} ${this.deleteWhere(record, options)}`;
   }
 
-  deleteSafe(record, options = {})
+  deleteSafe(record = {}, options = {})
   {
     return this.delete(record, { ...options, safe: true });
   }
 
-  DeleteSafe(record, options = {})
+  DeleteSafe(record = {}, options = {})
   {
     return `${this.addQualifier('delete', options)} ${this.deleteSafe(record, options)}`;
   }
 
-  deleteWhereSafe(record, options = {})
+  deleteWhereSafe(record = {}, options = {})
   {
     return this.deleteWhere(record, { ...options, safe: true });
   }
 
-  DeleteWhereSafe(record, options = {})
+  DeleteWhereSafe(record = {}, options = {})
   {
     return `${this.addQualifier('delete', options)} ${this.deleteWhereSafe(record, options)}`;
   }
