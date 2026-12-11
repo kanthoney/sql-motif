@@ -24,13 +24,14 @@
     "moment": "^2.30.1"
   },
   "devDependencies": {
+    "better-sqlite3": "^13.2.0",
     "jasmine": "^3.5.0",
     "mysql": "^2.18.1",
     "pg": "^8.0.3",
-    "sqlite3": "^6.0.1",
     "uuid": "^14.0.3"
   },
   "allowScripts": {
-    "sqlite3@6.0.1": true
+    "sqlite3@6.0.1": true,
+    "better-sqlite3@13.2.0": true
   }
 }

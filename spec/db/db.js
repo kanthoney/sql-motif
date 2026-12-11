@@ -84,7 +84,7 @@ module.exports = (name, dialect, db) => {
 
   describe(`Database tests for ${name}`, () => {
 
-    it("should create tables and insert records, perform basic tests then delete order records", async done => {
+    it("should create tables and insert records, perform basic tests then delete order records", async () => {
       try {
         await db.query(Object.keys(tables).reverse().map(k => tables[k].DropIfExists()));
         await db.query(Object.keys(tables).map(k => tables[k].Create()));
@@ -136,7 +136,6 @@ module.exports = (name, dialect, db) => {
       } catch(error) {
         fail(error);
       }
-      done();
     }, 360000);
   });
 

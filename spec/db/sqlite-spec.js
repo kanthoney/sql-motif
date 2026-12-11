@@ -9,3 +9,4 @@ try {
 } catch(error) {
   console.error("No SQLLite config - not running SQLLite tests");
 }
+

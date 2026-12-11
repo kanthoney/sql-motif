@@ -1,26 +1,18 @@
 'use strict';
 
-const sqlite = require('sqlite3');
+const sqlite = require('better-sqlite3');
 const _ = require('lodash');
 
 module.exports = class DB
 {
   constructor()
   {
-    this.db = new Promise((resolve, reject) => {
-      const db = new sqlite.Database(':memory:', err => {
-        if(err) {
-          reject(err);
-        } else {
-          resolve(db);
-        }
-      });
-    });
+    this.db = sqlite(':memory:');
   }
 
   async query(q)
   {
-    const db = await this.db;
+    const db = this.db;
     if(q instanceof Array) {
       const chunks = _.chunk(q, 10);
       const it = chunks[Symbol.iterator]();
@@ -35,17 +27,16 @@ module.exports = class DB
       }
       return next([]);
     }
-    return new Promise((resolve, reject) => {
-      db.all(q, (err, result) => {
-        if(err) {
-          reject(err);
-        } else {
-          resolve(result);
-        }
-      });
-    }).catch(err => {
+    const statement = db.prepare(q);
+    try {
+      if(statement.reader) {
+        return statement.all();
+      } else {
+        return statement.run();
+      }
+    } catch(err) {
       console.log(q);
-      return Promise.reject(err);
-    });
+      throw err;
+    };
   }
 }
