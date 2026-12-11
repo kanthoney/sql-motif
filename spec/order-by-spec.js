@@ -27,6 +27,31 @@ describe('order by tests', () => {
       );
     });
 
+    it('should order by all fields in delivery', () => {
+      expect(t.OrderBy('delivery')).toBe(
+        `order by "s1"."orders"."delivery_name" asc, ` +
+          `"s1"."orders"."delivery_address_company" asc, ` +
+          `"s1"."orders"."delivery_address_street" asc, ` +
+          `"s1"."orders"."delivery_address_locality" asc, ` +
+          `"s1"."orders"."delivery_address_city" asc, ` +
+          `"s1"."orders"."delivery_address_region" asc, ` +
+          `"s1"."orders"."delivery_address_postalCode" asc, ` +
+          `"s1"."orders"."delivery_address_country" asc`
+      );
+    });
+
+    it('should order by all fields in delivery_address', () => {
+      expect(t.OrderBy('delivery_address')).toBe(
+        `order by "s1"."orders"."delivery_address_company" asc, ` +
+          `"s1"."orders"."delivery_address_street" asc, ` +
+          `"s1"."orders"."delivery_address_locality" asc, ` +
+          `"s1"."orders"."delivery_address_city" asc, ` +
+          `"s1"."orders"."delivery_address_region" asc, ` +
+          `"s1"."orders"."delivery_address_postalCode" asc, ` +
+          `"s1"."orders"."delivery_address_country" asc`
+      );
+    });
+
   });
 
   describe('inventory join tests', () => {

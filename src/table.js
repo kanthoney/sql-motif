@@ -1097,9 +1097,8 @@ class Table
     return this.dialect.RenameColumn(this, oldName, name, options);
   }
 
-  changeColumn(name, options = {})
+  changeColumn(column, options = {})
   {
-    const column = this.column(name);
     if(column instanceof Column) {
       return this.dialect.changeColumn(this, column, options);
     } else if(column instanceof ColumnSet) {
@@ -1109,6 +1108,8 @@ class Table
       if(clauses) {
         return clauses.join(", ");
       }
+    } else if(this.column) {
+      return this.changeColumn(this.column(column), options);
     }
   }
 
@@ -1194,7 +1195,14 @@ class Table
       fields = this.config.primaryKey;
     }
     return fields.reduce((acc, key) => {
-      return acc.concat(this.columns.fieldFromName(key) || this.column(key) || this.selectArray(key));
+      let field = this.columns.fieldFromName(key) || this.column(key) || this.selectArray(key);
+      if(field instanceof ColumnSet) {
+        field = field.columnList();
+      }
+      if(field instanceof Array) {
+        return [...acc, ...field];
+      }
+      return acc.concat(field);
     }, []).map(col => col.SQL(false, options.context)).join(', ');
   }
 
@@ -1230,6 +1238,8 @@ class Table
         col = this.column(field);
         if(col instanceof Column) {
           return acc.concat({ col, dir });
+        } else if(col instanceof ColumnSet) {
+          return [...acc, ...col.columnList().map(col => ({ col, dir }))];
         }
       }
       return acc.concat(this.selectArray(field).reduce((acc, col) => {

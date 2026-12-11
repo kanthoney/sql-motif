@@ -17,6 +17,31 @@ describe('group by tests', () => {
       expect(t.GroupBy({ company: true, delivery: ['name'] })).toBe('group by "s1"."orders"."company", "s1"."orders"."delivery_name"');
     });
 
+    it('should group by all fields in delivery', () => {
+      expect(t.GroupBy('delivery')).toBe(
+        `group by "s1"."orders"."delivery_name", ` +
+          `"s1"."orders"."delivery_address_company", ` +
+          `"s1"."orders"."delivery_address_street", ` +
+          `"s1"."orders"."delivery_address_locality", ` +
+          `"s1"."orders"."delivery_address_city", ` +
+          `"s1"."orders"."delivery_address_region", ` +
+          `"s1"."orders"."delivery_address_postalCode", ` +
+          `"s1"."orders"."delivery_address_country"`
+      );
+    });
+
+    it('should group by all fields in delivery_address', () => {
+      expect(t.GroupBy('delivery_address')).toBe(
+        `group by "s1"."orders"."delivery_address_company", ` +
+          `"s1"."orders"."delivery_address_street", ` +
+          `"s1"."orders"."delivery_address_locality", ` +
+          `"s1"."orders"."delivery_address_city", ` +
+          `"s1"."orders"."delivery_address_region", ` +
+          `"s1"."orders"."delivery_address_postalCode", ` +
+          `"s1"."orders"."delivery_address_country"`
+      );
+    });
+
   });
 
   describe('inventory joins tests', () => {
