@@ -1,5 +1,8 @@
 'use strict';
 
+const Column = require('../column');
+const ColumnSet = require('../column-set');
+
 try {
   const mysql = require('mysql');
   const Dialect = require('../dialect');
@@ -53,14 +56,19 @@ try {
       return `alter table ${table.fullName()}`;
     }
     
-    renameColumn(table, oldName, name, options)
+    renameColumn(table, oldName, col, options)
     {
-      const col = table.column(name);
-      if(col) {
+      if(col instanceof Column) {
         let s = table.createColumn(col);
         if(s) {
           return `change column ${this.escapeId(oldName)} ${s}`;
         }
+      } else if(col instanceof ColumnSet) {
+        return col.columnList().flatMap(col => {
+          return this.renameColumn(table, [oldName, ...col.path.slice(1)].join('_'), col, options);
+        });
+      } else if(col) {
+        return this.renameColumn(table, oldName, table.column(col), options);
       }
     }
 
@@ -68,6 +76,9 @@ try {
     {
       if(col.calc) {
         return;
+      }
+      if(options.oldName) {
+        return this.renameColumn(table, options.oldName, col, options);
       }
       return `modify column ${table.createColumn(col)}`;
     }

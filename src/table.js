@@ -3,6 +3,7 @@
 const Dialect = require('./dialect');
 const dialects = require('./dialects');
 const ColumnSet = require('./column-set');
+const Column = require('./column');
 const Operator = require('./operator');
 const operators = require('./operators');
 const RecordSet = require('./recordset');
@@ -377,7 +378,7 @@ class Table
   columnName(alias)
   {
     const col = this.column(alias);
-    if(col && !col.calc) {
+    if(col instanceof Column && !col.calc) {
       return col.sql.fullName;
     }
     return '';
@@ -906,7 +907,7 @@ class Table
     }
     let cols = [].concat(index.columns).reduce((acc, name) => {
       const col = this.column(name);
-      if(col) {
+      if(col instanceof Column) {
         return acc.concat(col.sql.name);
       }
       return acc;
@@ -1099,8 +1100,15 @@ class Table
   changeColumn(name, options = {})
   {
     const column = this.column(name);
-    if(column) {
+    if(column instanceof Column) {
       return this.dialect.changeColumn(this, column, options);
+    } else if(column instanceof ColumnSet) {
+      const clauses = column.columnList().map(col => {
+        return this.dialect.changeColumn(this, col, options);
+      });
+      if(clauses) {
+        return clauses.join(", ");
+      }
     }
   }
 
@@ -1220,7 +1228,7 @@ class Table
           return acc.concat({ col, dir });
         }
         col = this.column(field);
-        if(col) {
+        if(col instanceof Column) {
           return acc.concat({ col, dir });
         }
       }

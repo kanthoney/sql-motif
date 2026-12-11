@@ -49,7 +49,7 @@ module.exports = class PostgreSQLDialect extends Dialect
         q.push(s);
       }
     }
-    let s = `alter ${col.sql.name} type ${table.columnDataType(col)}`;
+    let s = `alter ${col.sql.name} ${table.columnDataType(col)}`;
     if(s) {
       q.push(s);
     }

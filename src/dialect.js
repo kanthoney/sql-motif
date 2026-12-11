@@ -3,6 +3,8 @@
 const _ = require('lodash');
 const moment = require('moment');
 const Verbatim = require('./verbatim');
+const Column = require('./column');
+const ColumnSet = require('./column-set');
 
 class Dialect
 {
@@ -274,11 +276,16 @@ class Dialect
     }
   }
 
-  renameColumn(table, oldName, name, options)
+  renameColumn(table, oldName, col, options)
   {
-    const col = table.column(name);
-    if(col) {
+    if(col instanceof Column) {
       return `rename column ${this.escapeId(oldName)} to ${col.sql.name}`;
+    } else if(col instanceof ColumnSet) {
+      return col.columnList().map(col => {
+        return this.renameColumn(table, [oldName, col.alias || col.name].join('_'), col, options);
+      });
+    } else if(col) {
+      return this.renameColumn(table, oldName, table.column(col), options);
     }
   }
 
@@ -299,25 +306,42 @@ class Dialect
       return q;
     }
     if(options.oldName) {
-      q.push(this.RenameColumn(table, col, options.oldName, options));
+      q.push(this.renameColumn(table, options.oldName, col, options));
     }
-    q.push(`alter ${col.sql.name} type ${table.columnDataType(col)}`);
+    q.push(`alter ${col.sql.name} ${table.columnDataType(col)}`);
     if(q.length === 1) {
       return q[0];
     }
     return q;
   }
 
-  ChangeColumn(table, name, options = {})
+  ChangeColumn(table, col, options = {})
   {
-    const col = table.column(name);
-    if(col) {
+    if(col instanceof Column) {
       const s = this.changeColumn(table, col, options);
       if(s instanceof Array) {
-        return s.map(s => `${this.alterTable(table, options)} ${s}`);
+        if(options.multipleStatements) {
+          return s.map(q => `${this.alterTable(table, options)} ${q}`);
+        }
+        return `${this.alterTable(table, options)} ${s.join(', ')}`;
       } else if(s) {
         return `${this.alterTable(table, options)} ${s}`;
       }
+    } else if(col instanceof ColumnSet) {
+      const actions = col.columnList().flatMap(col => {
+        if(options.oldName) {
+          return this.changeColumn(table, col, { ...options, oldName: [options.oldName, ...col.path.slice(1)].join('_') });
+        }
+        return this.changeColumn(table, col, options);
+      });
+      if(actions.length > 0) {
+        if(options.multipleStatements) {
+          return actions.map(q => `${this.alterTable(table, options)} ${q}`);
+        }
+        return `${this.alterTable(table, options)} ${actions.join(', ')}`;
+      }
+    } else if(col) {
+      return this.ChangeColumn(table, table.column(col), options);
     }
   }
 

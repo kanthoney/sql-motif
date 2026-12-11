@@ -151,6 +151,9 @@ class ColumnSet
     return this.config.columns.reduce((acc, col) => {
       if(!acc) {
         if(col instanceof ColumnSet) {
+          if(col.config.alias === name) {
+            return col;
+          }
           return col.fieldFromAlias(name);
         }
         const alias = col.table.config.path.concat(col.alias || col.name).join('_');
@@ -160,6 +163,18 @@ class ColumnSet
       }
       return acc;
     }, null);
+  }
+
+  columnList()
+  {
+    return this.config.columns.reduce((acc, col) => {
+      if(col instanceof Column) {
+        acc.push(col);
+      } else if(col instanceof ColumnSet) {
+        acc = [...acc, ...col.columnList()];
+      }
+      return acc;
+    }, []);
   }
 
   values(record, options)

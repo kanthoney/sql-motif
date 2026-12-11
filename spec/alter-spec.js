@@ -24,7 +24,7 @@ describe('alter tests', () => {
 
     it('should change column delivery_name', () => {
       expect(table.ChangeColumn('delivery_name')).toBe(
-        'alter table "s1"."orders" alter "delivery_name" type varchar(35) not null default \'\''
+        'alter table "s1"."orders" alter "delivery_name" varchar(35) not null default \'\''
       );
     });
 
@@ -50,9 +50,14 @@ describe('alter tests', () => {
 
     it('should drop all delivery columns that exist', () => {
       expect(table.DropColumnIfExists('delivery')).toBe(
-        'alter table "s1"."orders" drop column if exists "delivery_name", drop column if exists "delivery_address_company", drop column if exists "delivery_address_street", ' +
-          'drop column if exists "delivery_address_locality", drop column if exists "delivery_address_city", drop column if exists "delivery_address_region", ' +
-          'drop column if exists "delivery_address_postalCode", drop column if exists "delivery_address_country"'
+        'alter table "s1"."orders" drop column if exists "delivery_name", ' +
+          'drop column if exists "delivery_address_company", ' +
+          'drop column if exists "delivery_address_street", ' +
+          'drop column if exists "delivery_address_locality", ' +
+          'drop column if exists "delivery_address_city", ' +
+          'drop column if exists "delivery_address_region", ' +
+          'drop column if exists "delivery_address_postalCode", ' +
+          'drop column if exists "delivery_address_country"'
       );
     });
 
@@ -109,7 +114,8 @@ describe('alter tests', () => {
 
     it('should add a foreign key (1)', () => {
       expect(table.AddReference({ table: 'customers', columns: ['company', 'customer:account'], name: 'customer_ref', onDelete: 'cascade', onUpdate: 'restrict' })).toBe(
-        'alter table "s1"."orders" add foreign key "customer_ref" ("company", "customer") references "customers" ("company", "account") on update restrict on delete cascade'
+        'alter table "s1"."orders" ' +
+          'add foreign key "customer_ref" ("company", "customer") references "customers" ("company", "account") on update restrict on delete cascade'
       );
     });
 
@@ -122,6 +128,55 @@ describe('alter tests', () => {
     it('should drop a foreign key if it exists', () => {
       expect(table.DropReferenceIfExists('customer_ref')).toBe(
         'alter table "s1"."orders" drop foreign key if exists "customer_ref"'
+      );
+    });
+
+    it('should change all columns in delivery', () => {
+      expect(table.ChangeColumn('delivery')).toBe(
+        `alter table "s1"."orders" ` +
+          `alter "delivery_name" varchar(35) not null default '', ` +
+          `alter "delivery_address_company" varchar(35) not null default '', ` +
+          `alter "delivery_address_street" varchar(35) not null default '', ` +
+          `alter "delivery_address_locality" varchar(35) not null default '', ` +
+          `alter "delivery_address_city" varchar(35) not null default '', ` +
+          `alter "delivery_address_region" varchar(35) not null default '', ` +
+          `alter "delivery_address_postalCode" varchar(15) not null default '', ` +
+          `alter "delivery_address_country" varchar(2) not null default 'GB'`
+      );
+    });
+
+    it('should change all columns in delivery using multiple statements', () => {
+      expect(table.ChangeColumn('delivery', { multipleStatements: true })).toEqual([
+        `alter table "s1"."orders" alter "delivery_name" varchar(35) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_company" varchar(35) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_street" varchar(35) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_locality" varchar(35) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_city" varchar(35) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_region" varchar(35) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_postalCode" varchar(15) not null default ''`,
+        `alter table "s1"."orders" alter "delivery_address_country" varchar(2) not null default 'GB'`
+      ]);
+    });
+
+    it('should rename all columns in delivery', () => {
+      expect(table.ChangeColumn('delivery', { oldName: 'dispatch' })).toBe(
+        `alter table "s1"."orders" ` +
+          `rename column "dispatch_name" to "delivery_name", ` +
+          `alter "delivery_name" varchar(35) not null default '', ` +
+          `rename column "dispatch_address_company" to "delivery_address_company", ` +
+          `alter "delivery_address_company" varchar(35) not null default '', ` +
+          `rename column "dispatch_address_street" to "delivery_address_street", ` +
+          `alter "delivery_address_street" varchar(35) not null default '', ` +
+          `rename column "dispatch_address_locality" to "delivery_address_locality", ` +
+          `alter "delivery_address_locality" varchar(35) not null default '', ` +
+          `rename column "dispatch_address_city" to "delivery_address_city", ` +
+          `alter "delivery_address_city" varchar(35) not null default '', ` +
+          `rename column "dispatch_address_region" to "delivery_address_region", ` +
+          `alter "delivery_address_region" varchar(35) not null default '', ` +
+          `rename column "dispatch_address_postalCode" to "delivery_address_postalCode", ` +
+          `alter "delivery_address_postalCode" varchar(15) not null default '', ` +
+          `rename column "dispatch_address_country" to "delivery_address_country", ` +
+          `alter "delivery_address_country" varchar(2) not null default 'GB'`
       );
     });
 
@@ -211,6 +266,26 @@ describe('alter tests', () => {
       it('should drop a foreign key (2)', () => {
         expect(table.DropReference('customer_ref')).toBe(
           'alter table `s1`.`orders` drop foreign key `customer_ref`'
+        );
+      });
+
+      it('should rename dispatch columns to delivery', () => {
+        expect(table.ChangeColumn('delivery', { oldName: 'dispatch' })).toBe(
+          "alter table `s1`.`orders` " +
+            "change column `dispatch_name` `delivery_name` varchar(35) not null default '', " +
+            "change column `dispatch_address_company` `delivery_address_company` varchar(35) not null default '', " +
+            "change column `dispatch_address_street` `delivery_address_street` varchar(35) not null default '', " +
+            "change column `dispatch_address_locality` `delivery_address_locality` varchar(35) not null default '', " +
+            "change column `dispatch_address_city` `delivery_address_city` varchar(35) not null default '', " +
+            "change column `dispatch_address_region` `delivery_address_region` varchar(35) not null default '', " +
+            "change column `dispatch_address_postalCode` `delivery_address_postalCode` varchar(15) not null default '', " +
+            "change column `dispatch_address_country` `delivery_address_country` varchar(2) not null default 'GB'"
+        );
+      });
+
+      it('should change delivery_address_zip to delivery_address_postalCode', () => {
+        expect(table.RenameColumn('delivery_address_zip', 'delivery_address_postalCode')).toBe(
+          "alter table `s1`.`orders` change column `delivery_address_zip` `delivery_address_postalCode` varchar(15) not null default ''"
         );
       });
 
@@ -313,7 +388,7 @@ describe('alter tests', () => {
       
       it('should change column delivery_name', () => {
         expect(table.ChangeColumn('delivery_name')).toBe(
-          'alter table "s1"."orders" alter "delivery_name" type varchar(35) not null default \'\''
+          'alter table "s1"."orders" alter "delivery_name" varchar(35) not null default \'\''
         );
       });
       
@@ -379,7 +454,7 @@ describe('alter tests', () => {
         
         it('should change column delivery_name', () => {
           expect(table.ChangeColumn('delivery_name', { ignore: true })).toBe(
-            'alter table if exists "s1"."orders" alter "delivery_name" type varchar(35) not null default \'\''
+            'alter table if exists "s1"."orders" alter "delivery_name" varchar(35) not null default \'\''
           );
         });
         

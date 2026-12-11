@@ -22,4 +22,9 @@ module.exports = class SQLiteDialect extends Dialect
     }
     return '';
   }
+
+  ChangeColumn(table, col, options = {})
+  {
+    return super.ChangeColumn(table, col, { ...options, mulripleStatements: true });
+  }
 }
