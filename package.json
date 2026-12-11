@@ -33,5 +33,9 @@
   "allowScripts": {
     "sqlite3@6.0.1": true,
     "better-sqlite3@13.2.0": true
+  },
+  "overrides": {
+    "minimatch": "^11.0.12",
+    "glob": "^14.0.5"
   }
 }
